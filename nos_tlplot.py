@@ -3,12 +3,14 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import sys
 import os
+import logging
 from matplotlib.gridspec import GridSpec
 from matplotlib.lines import Line2D
 import matplotlib.colors as mcolors
 from matplotlib.patches import Patch, Rectangle, Circle
 import numpy as np
 import matplotlib as mpl
+from matplotlib import font_manager
 import matplotlib.patheffects as path_effects
 from matplotlib.collections import LineCollection
 from matplotlib.transforms import ScaledTranslation
@@ -26,8 +28,29 @@ THEME_OPTIONS = {
     "sage": {"Low":"#63BF93", "Moderate":"#5B6D80", "High":"#FF884D"},
 }
 
+CJK_FONT_CANDIDATES = [
+    "Noto Sans CJK JP",
+    "Noto Sans JP",
+    "Arial Unicode MS",
+    "Hiragino Sans GB",
+    "Yu Gothic",
+    "Meiryo",
+    "Microsoft YaHei",
+    "Apple SD Gothic Neo",
+]
+
+def available_font_families():
+    installed = {font.name for font in font_manager.fontManager.ttflist}
+    return ["DejaVu Sans"] + [name for name in CJK_FONT_CANDIDATES if name in installed]
+
+class FontWeightFilter(logging.Filter):
+    def filter(self, record):
+        return not record.getMessage().startswith("findfont: Failed to find font weight")
+
+logging.getLogger("matplotlib.font_manager").addFilter(FontWeightFilter())
+
 plt.style.use('seaborn-v0_8-whitegrid')
-mpl.rcParams['font.family'] = 'DejaVu Sans'
+mpl.rcParams['font.family'] = available_font_families()
 mpl.rcParams['font.weight'] = 'bold'
 mpl.rcParams['axes.labelweight'] = 'bold'
 mpl.rcParams['axes.titleweight'] = 'bold'
